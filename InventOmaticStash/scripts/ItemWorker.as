@@ -562,7 +562,6 @@ package
          {
             if(selectedItem && config)
             {
-               config.transferLegendaries = prepTransferLegendaries(config);
                if(!Boolean(config.transferFavorite) && selectedItem.favorite)
                {
                   if(config.debug)
@@ -642,78 +641,6 @@ package
             Logger.get().errorHandler("Error ItemWorker transferSelected",e);
          }
          return ReturnDelay;
-      }
-      
-      public function prepTransferAlts(sectionConfig:Object) : Object
-      {
-         var i:int = 0;
-         var prepItemNames:Array = new Array(sectionConfig.itemNames.length);
-         while(i < sectionConfig.itemNames.length)
-         {
-            prepItemNames[i] = new Array();
-            if(sectionConfig.itemNames[i] is Array)
-            {
-               for each(item in sectionConfig.itemNames[i])
-               {
-                  prepItemNames[i].push(item);
-               }
-            }
-            else if(sectionConfig.itemNames[i] is String)
-            {
-               prepItemNames[i].push(sectionConfig.itemNames[i]);
-            }
-            if(sectionConfig.altItemNames && sectionConfig.altItemNames.length > i)
-            {
-               if(sectionConfig.altItemNames[i] is Array)
-               {
-                  for each(item in sectionConfig.altItemNames[i])
-                  {
-                     prepItemNames[i].push(item);
-                  }
-               }
-               else if(sectionConfig.altItemNames[i] is String)
-               {
-                  prepItemNames[i].push(sectionConfig.altItemNames[i]);
-               }
-            }
-            i++;
-         }
-         return prepItemNames;
-      }
-      
-      private function prepTransferLegendaries(sectionConfig:Object) : Array
-      {
-         if(!sectionConfig)
-         {
-            return [];
-         }
-         if(sectionConfig.transferLegendaries is Array)
-         {
-            errorCode = "transferLegendaries array";
-            var transferLegendaries:Array = sectionConfig.transferLegendaries;
-         }
-         else if(sectionConfig.transferLegendaries is Number)
-         {
-            errorCode = "transferLegendaries number";
-            transferLegendaries = [];
-            var i:int = 1;
-            while(i <= sectionConfig.transferLegendaries)
-            {
-               transferLegendaries.push(i);
-               i++;
-            }
-         }
-         else if(Boolean(sectionConfig.transferLegendaries))
-         {
-            errorCode = "transferLegendaries bool";
-            transferLegendaries = [1,2,3,4,5];
-         }
-         else
-         {
-            errorCode = "transferLegendaries false";
-            transferLegendaries = [];
-         }
-         return transferLegendaries;
       }
       
       private function findMatches(inventory:Array, sectionConfig:Object, isLoot:Boolean = false) : Array
@@ -1053,8 +980,6 @@ package
          }
          try
          {
-            errorCode = "prep";
-            config.itemNames = prepTransferAlts(config);
             errorCode = "filter";
             filtered = findMatches(inventory,config,isLoot);
             errorCode = "amount";
@@ -2247,7 +2172,7 @@ package
          {
             Logger.get().info("Valid loot config");
             var config:Object = _config.lootConfig;
-            if(config.matchMode == MatchMode.ALL && (config.types == null || config.types.length == 0))
+            if(config.matchMode == MatchMode.ALL && (config.types == null || config.types.length == 0) && config.ignoreItemNames.length == 0)
             {
                GameApiDataExtractor.lootAll();
                return;
@@ -2267,7 +2192,6 @@ package
                   indexConfig++;
                }
             }
-            config.transferLegendaries = prepTransferLegendaries(config);
             this.transfer(this._stashInventory,true,config,true);
          }
          else
@@ -2298,7 +2222,6 @@ package
             if(hotkeyMatch && this.isValidTransferConfig(config,true))
             {
                Logger.get().info("Valid transfer config: " + config.name);
-               config.transferLegendaries = prepTransferLegendaries(config);
                if(config.checkLegendaryEffects || config.checkArmorGrade)
                {
                   if(config.debug)

@@ -479,7 +479,77 @@ package
                }
             }
          }
+         for each(c in expandedConfigs)
+         {
+            c.transferLegendaries = prepTransferLegendaries(c);
+            c.itemNames = expandItemAlternatives(c);
+         }
          return expandedConfigs;
+      }
+      
+      private static function prepTransferLegendaries(config:Object) : Array
+      {
+         if(!config)
+         {
+            return [];
+         }
+         if(config.transferLegendaries is Array)
+         {
+            return config.transferLegendaries;
+         }
+         if(config.transferLegendaries is Number)
+         {
+            var transferLegendaries:Array = [];
+            var i:int = 1;
+            while(i <= config.transferLegendaries)
+            {
+               transferLegendaries.push(i);
+               i++;
+            }
+            return transferLegendaries;
+         }
+         if(Boolean(config.transferLegendaries))
+         {
+            return [1,2,3,4,5];
+         }
+         return [];
+      }
+      
+      public static function expandItemAlternatives(config:Object) : Array
+      {
+         var i:int = 0;
+         var itemNames:Array = new Array(config.itemNames.length);
+         while(i < config.itemNames.length)
+         {
+            itemNames[i] = new Array();
+            if(config.itemNames[i] is Array)
+            {
+               for each(var item in config.itemNames[i])
+               {
+                  itemNames[i].push(item);
+               }
+            }
+            else if(config.itemNames[i] is String)
+            {
+               itemNames[i].push(config.itemNames[i]);
+            }
+            if(config.altItemNames && config.altItemNames.length > i)
+            {
+               if(config.altItemNames[i] is Array)
+               {
+                  for each(item in config.altItemNames[i])
+                  {
+                     itemNames[i].push(item);
+                  }
+               }
+               else if(config.altItemNames[i] is String)
+               {
+                  itemNames[i].push(config.altItemNames[i]);
+               }
+            }
+            i++;
+         }
+         return itemNames;
       }
       
       private static function loadAssignConfig(itemGroups:Object, config:*) : *
@@ -571,6 +641,7 @@ package
          }
          config.itemNames = expandItemGroups(itemGroups,config.itemNames || []);
          config.ignoreItemNames = filterIgnoreItemNames(expandItemGroups(itemGroups,config.ignoreItemNames || []));
+         config.transferLegendaries = prepTransferLegendaries(config);
          for each(var c in config.configs)
          {
             c.itemNames = expandItemGroups(itemGroups,c.itemNames || []);
