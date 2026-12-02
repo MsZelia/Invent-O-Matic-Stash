@@ -11,13 +11,9 @@ package
    import scaleform.gfx.Extensions;
    import scaleform.gfx.TextFieldEx;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol347")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol346")]
    public class SecureTradeSlotInfo extends BSUIComponent
    {
-      
-      private static const FRAME_NO_ICON:* = 1;
-      
-      private static const FRAME_ICON:* = 2;
       
       public var Header_mc:MovieClip;
       
@@ -42,7 +38,6 @@ package
          var _loc1_:MovieClip = null;
          super();
          addFrameScript(0,this.frame1,1,this.frame2);
-         gotoAndStop(FRAME_ICON);
          visible = false;
          mouseEnabled = false;
          mouseChildren = false;
@@ -84,11 +79,11 @@ package
       {
          var _loc1_:Object = null;
          var _loc3_:int = 0;
+         var _loc4_:Object = null;
          var _loc5_:Object = null;
-         var _loc6_:Object = null;
-         var _loc7_:MovieClip = null;
-         var _loc8_:TextField = null;
-         var _loc9_:String = null;
+         var _loc6_:MovieClip = null;
+         var _loc7_:TextField = null;
+         var _loc8_:String = null;
          var _loc2_:Array = [];
          for each(_loc1_ in this.m_SlotData)
          {
@@ -103,44 +98,54 @@ package
          _loc3_ = int(_loc2_.length - 1);
          while(_loc3_ > 0)
          {
-            _loc5_ = _loc2_[_loc3_ - 1];
-            _loc6_ = _loc2_[_loc3_];
-            if(_loc5_.slotType == _loc6_.slotType)
+            _loc4_ = _loc2_[_loc3_ - 1];
+            _loc5_ = _loc2_[_loc3_];
+            if(_loc4_.slotType == _loc5_.slotType)
             {
-               _loc5_.slotCountFilled += _loc6_.slotCountFilled;
-               _loc5_.slotCountMax += _loc6_.slotCountMax;
+               _loc4_.slotCountFilled += _loc5_.slotCountFilled;
+               _loc4_.slotCountMax += _loc5_.slotCountMax;
                _loc2_.splice(_loc3_,1);
             }
             _loc3_--;
          }
-         var _loc4_:uint = 2;
+         switch(_loc2_.length)
+         {
+            case 1:
+               gotoAndStop("OneSlot");
+               break;
+            case 2:
+               gotoAndStop("TwoSlots");
+               break;
+            default:
+               trace("Warning in SecureTradeSlotInfo - Not enough slots for [" + _loc2_.length + "] amount of data");
+         }
          _loc3_ = 0;
          while(_loc3_ < this.m_SlotClips.length)
          {
-            _loc7_ = this.m_SlotClips[_loc3_] as MovieClip;
-            if(_loc7_)
+            _loc6_ = this.m_SlotClips[_loc3_] as MovieClip;
+            if(_loc6_)
             {
-               _loc8_ = _loc7_.Text_tf;
-               _loc7_.visible = _loc3_ < _loc2_.length;
+               _loc7_ = _loc6_.Text_tf;
+               _loc6_.visible = _loc3_ < _loc2_.length;
                if(_loc3_ < _loc2_.length)
                {
                   _loc1_ = _loc2_[_loc3_];
                   if(_loc1_.slotType == 0)
                   {
-                     GlobalFunc.SetText(_loc8_,"$SecureTrade_ItemSlotCounts");
-                     _loc9_ = _loc8_.text;
-                     _loc9_ = _loc9_.replace("{1}",_loc1_.slotCountFilled);
-                     _loc9_ = _loc9_.replace("{2}",_loc1_.slotCountMax);
+                     GlobalFunc.SetText(_loc7_,"$SecureTrade_ItemSlotCounts");
+                     _loc8_ = _loc7_.text;
+                     _loc8_ = _loc8_.replace("{1}",_loc1_.slotCountFilled);
+                     _loc8_ = _loc8_.replace("{2}",_loc1_.slotCountMax);
                   }
                   else
                   {
-                     GlobalFunc.SetText(_loc8_,"$SecureTrade_ItemSlotTypeAndCounts");
-                     _loc9_ = _loc8_.text;
-                     _loc9_ = _loc9_.replace("{1}",_loc1_.slotTypeText);
-                     _loc9_ = _loc9_.replace("{2}",_loc1_.slotCountFilled);
-                     _loc9_ = _loc9_.replace("{3}",_loc1_.slotCountMax);
+                     GlobalFunc.SetText(_loc7_,"$SecureTrade_ItemSlotTypeAndCounts");
+                     _loc8_ = _loc7_.text;
+                     _loc8_ = _loc8_.replace("{1}",_loc1_.slotTypeText);
+                     _loc8_ = _loc8_.replace("{2}",_loc1_.slotCountFilled);
+                     _loc8_ = _loc8_.replace("{3}",_loc1_.slotCountMax);
                   }
-                  GlobalFunc.SetText(_loc8_,_loc9_);
+                  GlobalFunc.SetText(_loc7_,_loc8_);
                }
             }
             _loc3_++;

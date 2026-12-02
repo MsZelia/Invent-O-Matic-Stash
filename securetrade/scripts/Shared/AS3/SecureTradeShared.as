@@ -105,6 +105,8 @@ package Shared.AS3
       
       public static const CURRENCY_SUPPLIES:uint = 12;
       
+      public static const CURRENCY_MR_FUZZY_TOKEN:uint = 14;
+      
       public static const CURRENCY_INVALID:uint = uint.MAX_VALUE;
       
       public static const MACHINE_TYPE_INVALID:* = 0;
@@ -158,24 +160,10 @@ package Shared.AS3
          switch(param2)
          {
             case CURRENCY_CAPS:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_CapsHUD";
-               }
-               else
-               {
-                  _loc4_ = "IconCu_Caps";
-               }
+               _loc4_ = param3 ? "IconCu_CapsHUD" : "IconCu_Caps";
                break;
             case CURRENCY_LEGENDARY_TOKENS:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_LegendaryTokenHUD";
-               }
-               else
-               {
-                  _loc4_ = "IconCu_LegendaryToken";
-               }
+               _loc4_ = param3 ? "IconCu_LegendaryTokenHUD" : "IconCu_LegendaryToken";
                break;
             case CURRENCY_POSSUM_BADGES:
                _loc4_ = "IconCu_Possum";
@@ -184,43 +172,22 @@ package Shared.AS3
                _loc4_ = "IconCu_Tadpole";
                break;
             case CURRENCY_GOLD_BULLION:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_GBHUD";
-               }
-               else
-               {
-                  _loc4_ = "IconCu_GB";
-               }
+               _loc4_ = param3 ? "IconCu_GBHUD" : "IconCu_GB";
                break;
             case CURRENCY_PERK_COINS:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_LGNPerkCoinHUD";
-               }
-               else
-               {
-                  _loc4_ = "IconCu_LGNPerkCoin";
-               }
+               _loc4_ = param3 ? "IconCu_LGNPerkCoinHUD" : "IconCu_LGNPerkCoin";
                break;
             case CURRENCY_EXPEDITION_ULTRACITE_BATTERY:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_BatteryHUD";
-               }
+               _loc4_ = "IconCu_BatteryHUD";
                break;
             case CURRENCY_EXPEDITION_STAMPS:
-               if(param3)
-               {
-                  _loc4_ = "IconCu_StampsHUD";
-               }
-               else
-               {
-                  _loc4_ = "IconCu_Stamps";
-               }
+               _loc4_ = param3 ? "IconCu_StampsHUD" : "IconCu_Stamps";
                break;
             case CURRENCY_SUPPLIES:
                _loc4_ = "IconCu_SuppliesHUD";
+               break;
+            case CURRENCY_MR_FUZZY_TOKEN:
+               _loc4_ = param3 ? "IconCu_MrFuzzyTokenHUD" : "IconCu_MrFuzzyToken";
          }
          return param1.setContainerIconClip(_loc4_);
       }

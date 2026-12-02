@@ -1312,6 +1312,35 @@ package Shared.AS3
          dispatchEvent(new Event(LIST_UPDATED,true,true));
          this.m_NeedRedraw = false;
       }
+      
+      public function UpdateEntry(param1:int) : *
+      {
+         var _loc2_:Object = this.m_Entries[param1];
+         var _loc3_:BSScrollingListEntry = this.FindClipForEntry(param1);
+         this.populateEntryClip(_loc3_,_loc2_);
+      }
+      
+      public function FindClipForEntry(param1:int) : BSScrollingListEntry
+      {
+         var _loc4_:BSScrollingListEntry = null;
+         if(param1 == -1 || param1 == int.MAX_VALUE || param1 >= this.m_Entries.length)
+         {
+            return null;
+         }
+         var _loc2_:BSScrollingListEntry = null;
+         var _loc3_:uint = 0;
+         while(_loc3_ < this.EntryHolder_mc.numChildren)
+         {
+            _loc4_ = this.m_ClipVector[_loc3_];
+            if(_loc4_.visible == true && _loc4_.itemIndex == param1)
+            {
+               _loc2_ = _loc4_;
+               break;
+            }
+            _loc3_++;
+         }
+         return _loc2_;
+      }
    }
 }
 

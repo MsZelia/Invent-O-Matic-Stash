@@ -146,19 +146,23 @@ package Shared
       
       public static const WORLD_TYPE_PUBLICCUSTOM:uint = 7;
       
-      public static const QUEST_DISPLAY_TYPE_NONE:uint = 0;
+      public static const QUEST_DISPLAY_TYPE_NONE:uint = EnumHelper.GetEnum(0);
       
-      public static const QUEST_DISPLAY_TYPE_MAIN:uint = 1;
+      public static const QUEST_DISPLAY_TYPE_MAIN:uint = EnumHelper.GetEnum();
       
-      public static const QUEST_DISPLAY_TYPE_SIDE:uint = 2;
+      public static const QUEST_DISPLAY_TYPE_SIDE:uint = EnumHelper.GetEnum();
       
-      public static const QUEST_DISPLAY_TYPE_MISC:uint = 3;
+      public static const QUEST_DISPLAY_TYPE_MISC:uint = EnumHelper.GetEnum();
       
-      public static const QUEST_DISPLAY_TYPE_EVENT:uint = 4;
+      public static const QUEST_DISPLAY_TYPE_EVENT:uint = EnumHelper.GetEnum();
       
-      public static const QUEST_DISPLAY_TYPE_OTHER:uint = 5;
+      public static const QUEST_DISPLAY_TYPE_OTHER:uint = EnumHelper.GetEnum();
       
-      public static const QUEST_DISPLAY_TYPE_FUEL:uint = 6;
+      public static const QUEST_DISPLAY_TYPE_FUEL:uint = EnumHelper.GetEnum();
+      
+      public static const QUEST_TARGET_STYLE_DEFAULT:uint = EnumHelper.GetEnum(0);
+      
+      public static const QUEST_TARGET_STYLE_HIGH_PRIORITY:uint = EnumHelper.GetEnum();
       
       public static const STAT_VALUE_TYPE_INTEGER:uint = 0;
       
@@ -289,6 +293,8 @@ package Shared
       public static const REWARD_TYPE_ENUM_TICKETS:* = 38;
       
       public static const REWARD_TYPE_ENUM_PLAYER_TITLE:* = 39;
+      
+      public static const REWARD_TYPE_ENUM_MR_FUZZY_TOKEN:* = 41;
       
       public static const CUSTOM_TITLE_DELIMITER:* = "<";
       
@@ -453,6 +459,37 @@ package Shared
             }
          }
          return _loc2_;
+      }
+      
+      public static function SetQuestKeyframe(param1:MovieClip, param2:uint, param3:uint, param4:Boolean = false) : void
+      {
+         var _loc5_:* = null;
+         var _loc6_:Boolean = false;
+         if(param1)
+         {
+            _loc6_ = true;
+            switch(param2)
+            {
+               case QUEST_DISPLAY_TYPE_MAIN:
+                  _loc5_ = "Main";
+                  break;
+               case QUEST_DISPLAY_TYPE_SIDE:
+                  _loc5_ = "Side";
+                  break;
+               case QUEST_DISPLAY_TYPE_FUEL:
+                  _loc5_ = param4 ? "Fuel" : "Misc";
+                  _loc6_ = false;
+                  break;
+               default:
+                  _loc5_ = "Misc";
+                  _loc6_ = false;
+            }
+            if(_loc6_ && param3 == QUEST_TARGET_STYLE_HIGH_PRIORITY)
+            {
+               _loc5_ += "Priority";
+            }
+            param1.gotoAndStop(_loc5_);
+         }
       }
       
       public static function GenerateName(param1:String) : String
@@ -669,6 +706,9 @@ package Shared
                break;
             case REWARD_TYPE_ENUM_PLAYER_TITLE:
                _loc4_ = "IconCR_PlayerTitle";
+               break;
+            case REWARD_TYPE_ENUM_MR_FUZZY_TOKEN:
+               _loc4_ = "IconCR_MrFuzzyToken";
          }
          return param1.setContainerIconClip(_loc4_);
       }
@@ -1668,6 +1708,11 @@ package Shared
             param1 = _loc3_ == _loc2_ ? param1.substring(0,_loc2_) : param1.substring(0,_loc3_ + 1);
          }
          return param1;
+      }
+      
+      public static function CenterTextFieldVertical(param1:TextField, param2:Number) : void
+      {
+         param1.y = param2 - param1.textHeight / 2;
       }
    }
 }

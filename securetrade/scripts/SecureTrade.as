@@ -38,7 +38,7 @@ package
    import scaleform.gfx.Extensions;
    import scaleform.gfx.TextFieldEx;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol368")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol367")]
    public class SecureTrade extends IMenu
    {
       

@@ -59,6 +59,8 @@ package Shared
       
       public static const MAP_MENU:String = "MapMenu";
       
+      public static const FULL_SCREEN_MENU:String = "FullScreenMenu";
+      
       public static const FURNITURE_ENTER_EXIT:String = "FurnitureEnterExit";
       
       public static const SPECTATOR_MODE:String = "SpectatorMode";
