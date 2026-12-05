@@ -3,7 +3,6 @@ package extractors
    import Shared.AS3.Data.FromClientDataEvent;
    import Shared.AS3.Events.*;
    import Shared.GlobalFunc;
-   import com.adobe.serialization.json.JSONDecoder;
    import com.adobe.serialization.json.JSONEncoder;
    import flash.display.MovieClip;
    import flash.events.*;
@@ -37,23 +36,20 @@ package extractors
       
       protected var _filterTypes:Array = [];
       
-      protected var _modNameToUse:String;
-      
       protected var _extractConfig:*;
       
-      public function BaseItemExtractor(param1:Object, param2:String, param3:Number)
+      public function BaseItemExtractor(secureTrade:Object, name:String, version:Number)
       {
          super();
-         this.secureTrade = param1;
-         this.modName = param2;
-         this.version = param3;
-         this._modNameToUse = param2;
+         this.secureTrade = secureTrade;
+         this.modName = name;
+         this.version = version;
          GameApiDataExtractor.subscribeInventoryItemCardData(this.onInventoryItemCardDataUpdate);
       }
       
-      protected static function toString(param1:Object) : String
+      protected static function toString(data:Object) : String
       {
-         return new JSONEncoder(param1).getString();
+         return new JSONEncoder(data).getString();
       }
       
       public function getExtractorName() : String
@@ -74,10 +70,9 @@ package extractors
          this._extractConfig = extractConfig;
       }
       
-      public function setInventory(param1:MovieClip) : void
+      public function setInventory(parent:MovieClip) : void
       {
          var delay:Number;
-         var parent:MovieClip = param1;
          this.playerInventory = [];
          this.stashInventory = [];
          if(!this.isSfeDefined())
@@ -112,30 +107,24 @@ package extractors
          },delay);
       }
       
-      protected function populateItemCardEntries(param1:Array) : void
+      protected function populateItemCardEntries(inventory:Array) : void
       {
-         var inventory:Array = param1;
-         inventory.forEach(function(param1:Object):void
+         inventory.forEach(function(item:Object):void
          {
-            if(itemCardEntries[param1.serverHandleID])
+            if(itemCardEntries[item.serverHandleID])
             {
-               param1.ItemCardEntries = itemCardEntries[param1.serverHandleID].itemCardEntries;
+               item.ItemCardEntries = itemCardEntries[item.serverHandleID].itemCardEntries;
             }
          });
       }
       
-      protected function populateItemCards(param1:MovieClip, param2:SecureTradeInventory, param3:Boolean, param4:Array) : Number
+      protected function populateItemCards(parent:MovieClip, inventory:SecureTradeInventory, fromContainer:Boolean, output:Array) : Number
       {
          var delay:Number = NaN;
-         var parent:MovieClip = param1;
-         var inventory:SecureTradeInventory = param2;
-         var fromContainer:Boolean = param3;
-         var output:Array = param4;
          var inv:Array = inventory.ItemList_mc.List_mc.MenuListData;
          delay = ITEM_CARD_ENTRY_DELAY_STEP;
-         inv.forEach(function(param1:Object):void
+         inv.forEach(function(item:Object):void
          {
-            var item:Object = param1;
             item.ItemCardEntries = [];
             if(isValidType(item))
             {
@@ -149,7 +138,7 @@ package extractors
                         parent.selectedList = inventory;
                         inventory.Active = true;
                         GameApiDataExtractor.selectItem(item.serverHandleID,fromContainer);
-                        itemCardData = clone(GameApiDataExtractor.getInventoryItemCardData());
+                        itemCardData = GlobalFunc.CloneObject(GameApiDataExtractor.getInventoryItemCardData());
                         itemCardEntries[itemCardData.serverHandleID] = itemCardData;
                         output.push(item);
                      }
@@ -167,23 +156,6 @@ package extractors
             }
          });
          return delay + DEFAULT_DELAY;
-      }
-      
-      private function clone(param1:Object) : Object
-      {
-         var str:String = null;
-         var object:Object = param1;
-         try
-         {
-            str = toString(object);
-            return new JSONDecoder(str,true).getValue();
-         }
-         catch(e:Error)
-         {
-            ShowHUDMessage("Error cloning object: " + e,true);
-            Logger.get().error("Error cloning object: " + e);
-         }
-         return {};
       }
       
       public function extractItems() : void
@@ -209,19 +181,19 @@ package extractors
          }
       }
       
-      public function set apiMethods(param1:Array) : void
+      public function set apiMethods(value:Array) : void
       {
-         this._apiMethods = param1;
+         this._apiMethods = value;
       }
       
-      public function set additionalItemDataForAll(param1:Boolean) : void
+      public function set additionalItemDataForAll(value:Boolean) : void
       {
-         this._additionalItemDataForAll = param1;
+         this._additionalItemDataForAll = value;
       }
       
-      public function set verboseOutput(param1:Boolean) : void
+      public function set verboseOutput(value:Boolean) : void
       {
-         this._verboseOutput = param1;
+         this._verboseOutput = value;
       }
       
       public function buildOutputObject() : Object
@@ -237,16 +209,42 @@ package extractors
          return this.secureTrade.__SFCodeObj != null && this.secureTrade.__SFCodeObj.call != null;
       }
       
-      protected function writeData(param1:String) : void
+      protected function writeData(data:String) : void
       {
-         var data:String = param1;
+         var fileName:String;
+         var result:*;
+         var characterInfoData:Object;
+         var accountInfoData:Object;
          try
          {
             if(this.isSfeDefined())
             {
-               this.secureTrade.__SFCodeObj.call("writeItemsModFile",data);
-               this.ShowHUDMessage("Done saving items!",true);
-               Logger.get().info("Done saving items!");
+               if(this._extractConfig.useCustomFileName && Boolean(this._extractConfig.customFileNameFormat) && (!this._extractConfig.useCustomFormat || this._extractConfig.customFormat.format == "json"))
+               {
+                  if(this.secureTrade.__SFCodeObj.modStorage != null)
+                  {
+                     characterInfoData = GameApiDataExtractor.getCharacterInfoData();
+                     accountInfoData = GameApiDataExtractor.getAccountInfoData();
+                     fileName = this._extractConfig.customFileNameFormat.replace("{accountName}",accountInfoData.name).replace("{charName}",characterInfoData.name).replace("{storageType}",this.storageType).toLowerCase();
+                     if(!fileName)
+                     {
+                        fileName = "itemsmod";
+                     }
+                     if(fileName.length > 64)
+                     {
+                        fileName = fileName.substr(0,64);
+                     }
+                     result = this.secureTrade.__SFCodeObj.modStorage.save(fileName,data);
+                     this.ShowHUDMessage("Saving items to " + fileName + "! result: " + result,true);
+                     Logger.get().info("Saving items to " + fileName + "! result: " + result);
+                     return;
+                  }
+                  this.ShowHUDMessage("Error: modStorage not available, useCustomFileName is disabled!",true);
+                  Logger.get().error("modStorage not available, useCustomFileName is disabled!");
+               }
+               result = this.secureTrade.__SFCodeObj.call("writeItemsModFile",data);
+               this.ShowHUDMessage("Saving items to itemsmod.ini! result: " + result,true);
+               Logger.get().info("Saving items to itemsmod.ini! result: " + result);
             }
             else
             {
@@ -261,15 +259,37 @@ package extractors
          }
       }
       
-      public function ShowHUDMessage(param1:String, param2:Boolean = false) : void
+      public function ShowHUDMessage(message:String, forceShow:Boolean = false) : void
       {
-         if(this._verboseOutput || param2)
+         if(this._verboseOutput || forceShow)
          {
-            GlobalFunc.ShowHUDMessage("[" + this.modName + " v" + this.version + "] " + param1);
+            GlobalFunc.ShowHUDMessage("[" + this.modName + " v" + this.version + "] " + message);
          }
       }
       
-      public function isValidMode(param1:uint) : Boolean
+      public function get storageType() : String
+      {
+         var containerData:Object = GameApiDataExtractor.getApiData("ContainerOptionsData");
+         if(containerData.isStash)
+         {
+            return "stashbox";
+         }
+         if(containerData.storageMode == 7)
+         {
+            return "scrapbox";
+         }
+         if(containerData.storageMode == 8)
+         {
+            return "ammobox";
+         }
+         if(containerData.storageMode == 9)
+         {
+            return "aidbox";
+         }
+         return "container";
+      }
+      
+      public function isValidMode(mode:uint) : Boolean
       {
          return false;
       }
@@ -311,10 +331,10 @@ package extractors
          this.ShowHUDMessage(this.getInvalidModeMessage());
       }
       
-      private function onInventoryItemCardDataUpdate(param1:FromClientDataEvent) : void
+      private function onInventoryItemCardDataUpdate(event:FromClientDataEvent) : void
       {
-         var _loc2_:Object = param1.data;
-         itemCardEntries[_loc2_.serverHandleID] = this.clone(_loc2_);
+         var data:Object = event.data;
+         itemCardEntries[data.serverHandleID] = GlobalFunc.CloneObject(data);
       }
    }
 }

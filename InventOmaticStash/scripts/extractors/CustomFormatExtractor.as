@@ -10,14 +10,14 @@ package extractors
       
       public static const MOD_NAME:String = "Invent-O-Matic-Custom-Format-Extractor";
       
-      public function CustomFormatExtractor(param1:Object)
+      public function CustomFormatExtractor(secureTrade:Object)
       {
-         super(param1,MOD_NAME,Version.ITEM_EXTRACTOR);
+         super(secureTrade,MOD_NAME,Version.ITEM_EXTRACTOR);
       }
       
       override public function buildOutputObject() : Object
       {
-         switch(this._extractConfig.customFormat.format.toLowerCase())
+         switch(this._extractConfig.customFormat.format)
          {
             case "json":
                var outputObject:Object = buildJSONObject();
@@ -304,7 +304,7 @@ package extractors
          return this._extractConfig.customFormat.valueNotFound;
       }
       
-      override public function isValidMode(param1:uint) : Boolean
+      override public function isValidMode(mode:uint) : Boolean
       {
          return true;
       }

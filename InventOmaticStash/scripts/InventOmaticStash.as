@@ -112,9 +112,9 @@ package
          return new JSONEncoder(data).getString();
       }
       
-      public static function ShowHUDMessage(message:String, dbg:Boolean = false) : void
+      public static function ShowHUDMessage(message:String, forceShow:Boolean = false) : void
       {
-         if(Logger.DEBUG_MODE || dbg)
+         if(Logger.DEBUG_MODE || forceShow)
          {
             GlobalFunc.ShowHUDMessage("[" + FULL_MOD_NAME + "] " + message);
          }

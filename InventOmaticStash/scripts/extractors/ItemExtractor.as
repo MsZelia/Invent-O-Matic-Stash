@@ -5,34 +5,34 @@ package extractors
       
       public static const MOD_NAME:String = "Invent-O-Matic-Extractor";
       
-      public function ItemExtractor(param1:Object)
+      public function ItemExtractor(secureTrade:Object)
       {
-         super(param1,MOD_NAME,Version.ITEM_EXTRACTOR);
+         super(secureTrade,MOD_NAME,Version.ITEM_EXTRACTOR);
       }
       
       override public function buildOutputObject() : Object
       {
-         var _loc1_:Object = super.buildOutputObject();
-         var _loc2_:Object = GameApiDataExtractor.getCharacterInfoData();
-         var _loc3_:Object = GameApiDataExtractor.getAccountInfoData();
-         var _loc4_:Object = {};
-         _loc4_.playerInventory = this.playerInventory;
-         _loc4_.stashInventory = this.stashInventory;
-         _loc4_.AccountInfoData = {"name":_loc3_.name};
-         _loc4_.CharacterInfoData = {
-            "name":_loc2_.name,
-            "level":_loc2_.level
+         var outputObject:Object = super.buildOutputObject();
+         var characterInfoData:Object = GameApiDataExtractor.getCharacterInfoData();
+         var accountInfoData:Object = GameApiDataExtractor.getAccountInfoData();
+         var charInventory:Object = {};
+         charInventory.playerInventory = this.playerInventory;
+         charInventory.stashInventory = this.stashInventory;
+         charInventory.AccountInfoData = {"name":accountInfoData.name};
+         charInventory.CharacterInfoData = {
+            "name":characterInfoData.name,
+            "level":characterInfoData.level
          };
          if(_verboseOutput)
          {
-            _loc4_.fullGameData = GameApiDataExtractor.getFullApiData(this._apiMethods);
+            charInventory.fullGameData = GameApiDataExtractor.getFullApiData(this._apiMethods);
          }
-         _loc1_.characterInventories = {};
-         _loc1_.characterInventories[_loc2_.name] = _loc4_;
-         return _loc1_;
+         outputObject.characterInventories = {};
+         outputObject.characterInventories[characterInfoData.name] = charInventory;
+         return outputObject;
       }
       
-      override public function isValidMode(param1:uint) : Boolean
+      override public function isValidMode(mode:uint) : Boolean
       {
          return true;
       }

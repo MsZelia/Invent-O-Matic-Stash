@@ -18,17 +18,15 @@ package extractors
       
       public static const MOD_NAME:String = "Invent-O-Matic-Custom-Format-Convert-Extractor";
       
-      public function CustomFormatConvertExtractor(param1:Object)
+      public function CustomFormatConvertExtractor(secureTrade:Object)
       {
-         super(param1,MOD_NAME,Version.ITEM_EXTRACTOR);
+         super(secureTrade,MOD_NAME,Version.ITEM_EXTRACTOR);
       }
       
-      override public function setInventory(param1:MovieClip) : void
+      override public function setInventory(parent:MovieClip) : void
       {
-         var parent:MovieClip;
          try
          {
-            parent = param1;
             this.playerInventory = [];
             this.stashInventory = [];
             if(!isSfeDefined())
@@ -56,7 +54,7 @@ package extractors
          var loader:URLLoader = null;
          try
          {
-            loaderComplete = function(param1:Event):void
+            loaderComplete = function(event:Event):void
             {
                var jsonData:Object;
                var charInventories:Object;
@@ -123,7 +121,7 @@ package extractors
       
       override public function buildOutputObject() : Object
       {
-         if(this._extractConfig.customFormat.format.toLowerCase() == "json_to_csv")
+         if(this._extractConfig.customFormat.format == "json_to_csv")
          {
             outputObject = buildCSVObject();
          }
@@ -385,7 +383,7 @@ package extractors
          return this._extractConfig.customFormat.valueNotFound;
       }
       
-      override public function isValidMode(param1:uint) : Boolean
+      override public function isValidMode(mode:uint) : Boolean
       {
          return true;
       }

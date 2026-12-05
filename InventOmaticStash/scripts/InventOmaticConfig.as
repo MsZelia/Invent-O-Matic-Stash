@@ -396,6 +396,7 @@ package
             }
             else
             {
+               cnf.customFormat.format = cnf.customFormat.format.toLowerCase();
                cnf.customFormat.delimiter = cnf.customFormat.delimiter != null ? cnf.customFormat.delimiter : ";";
                cnf.customFormat.delimiterLine = cnf.customFormat.delimiterLine != null ? cnf.customFormat.delimiterLine : "\n";
                cnf.customFormat.valueNotFound = cnf.customFormat.valueNotFound != null ? cnf.customFormat.valueNotFound : "";

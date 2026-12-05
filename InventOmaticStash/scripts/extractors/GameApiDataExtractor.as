@@ -50,32 +50,30 @@ package extractors
          super();
       }
       
-      public static function getFullApiData(param1:Array) : Object
+      public static function getFullApiData(array:Array) : Object
       {
-         var gameApiData:Object = null;
-         var array:Array = param1;
-         gameApiData = {};
+         var gameApiData:Object = {};
          if(array == null || array.length < 1)
          {
             array = GAME_API_METHODS;
          }
-         array.forEach(function(param1:String):void
+         array.forEach(function(api:String):void
          {
-            gameApiData[param1] = getApiData(param1);
+            gameApiData[api] = getApiData(api);
          });
          return gameApiData;
       }
       
-      public static function getApiData(param1:String) : Object
+      public static function getApiData(api:String) : Object
       {
          try
          {
-            return BSUIDataManager.GetDataFromClient(param1).data;
+            return BSUIDataManager.GetDataFromClient(api).data;
          }
          catch(e:Error)
          {
          }
-         return {"message":"Error extracting data for " + param1};
+         return {"message":"Error extracting data for " + api};
       }
       
       public static function getAccountInfoData() : Object
@@ -93,107 +91,107 @@ package extractors
          return getApiData(InventoryItemCardData);
       }
       
-      public static function inspectItem(param1:Number, param2:Boolean) : void
+      public static function inspectItem(serverHandleID:Number, fromContainer:Boolean) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_INSPECT_ITEM,{
-            "serverHandleID":param1,
-            "fromContainer":param2
+            "serverHandleID":serverHandleID,
+            "fromContainer":fromContainer
          }));
       }
       
-      public static function selectItem(param1:Number, param2:Boolean) : void
+      public static function selectItem(serverHandleID:Number, fromContainer:Boolean) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_ITEM_SELECTED,{
-            "serverHandleID":param1,
+            "serverHandleID":serverHandleID,
             "isSelectionValid":true,
-            "fromContainer":param2
+            "fromContainer":fromContainer
          }));
       }
       
-      public static function subscribeInventoryItemCardData(param1:Function) : void
+      public static function subscribeInventoryItemCardData(func:Function) : void
       {
-         BSUIDataManager.Subscribe(InventoryItemCardData,param1);
+         BSUIDataManager.Subscribe(InventoryItemCardData,func);
       }
       
-      public static function transferItem(param1:Object, param2:Boolean = false, param3:int = -1) : void
+      public static function transferItem(item:Object, fromContainer:Boolean = false, partialQuantity:int = -1) : void
       {
-         var _loc4_:uint = param3 === -1 ? uint(param1.count) : uint(param3);
+         var quantity:uint = partialQuantity === -1 ? uint(item.count) : uint(partialQuantity);
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_TRANSFER_ITEM,{
-            "serverHandleID":param1.serverHandleID,
-            "quantity":_loc4_,
-            "fromContainer":param2,
-            "containerID":param1.containerID
+            "serverHandleID":item.serverHandleID,
+            "quantity":quantity,
+            "fromContainer":fromContainer,
+            "containerID":item.containerID
          }));
       }
       
-      public static function scrapItem(param1:Object, param2:int = -1) : void
+      public static function scrapItem(item:Object, partialQuantity:int = -1) : void
       {
-         var _loc3_:int = param2 === -1 ? int(param1.count) : param2;
+         var quantity:int = partialQuantity === -1 ? int(item.count) : partialQuantity;
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_SCRAP_ITEM,{
-            "serverHandleID":param1.serverHandleID,
-            "quantity":_loc3_
+            "serverHandleID":item.serverHandleID,
+            "quantity":quantity
          }));
       }
       
-      public static function sellItem(param1:Object, param2:int = -1) : void
+      public static function sellItem(item:Object, partialQuantity:int = -1) : void
       {
-         var _loc3_:uint = param2 === -1 ? uint(param1.count) : uint(param2);
+         var quantity:uint = partialQuantity === -1 ? uint(item.count) : uint(partialQuantity);
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_NPC_SELL_ITEM,{
-            "serverHandleID":param1.serverHandleID,
-            "quantity":_loc3_
+            "serverHandleID":item.serverHandleID,
+            "quantity":quantity
          }));
       }
       
-      public static function campAssignItem(param1:Object, param2:Boolean) : void
+      public static function campAssignItem(item:Object, fromContainer:Boolean) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_CAMP_DISPLAY_ITEM,{
-            "serverHandleID":param1.serverHandleID,
-            "fromContainer":param2
+            "serverHandleID":item.serverHandleID,
+            "fromContainer":fromContainer
          }));
       }
       
-      public static function displayAssignItem(param1:Object, param2:Boolean) : void
+      public static function displayAssignItem(item:Object, fromContainer:Boolean) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_CAMP_DISPLAY_DECORATE_ITEM_IN_SLOT,{
-            "serverHandleID":param1.serverHandleID,
-            "fromContainer":param2
+            "serverHandleID":item.serverHandleID,
+            "fromContainer":fromContainer
          }));
       }
       
-      public static function campSellItem(param1:uint, param2:uint, param3:uint) : void
+      public static function campSellItem(serverHandleID:uint, quantity:uint, price:uint) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_CAMP_SELL_ITEM,{
-            "serverHandleID":param1,
-            "quantity":param2,
-            "price":param3,
+            "serverHandleID":serverHandleID,
+            "quantity":quantity,
+            "price":price,
             "partialOffer":true,
             "fromContainer":false
          }));
       }
       
-      public static function npcBuyItem(param1:uint, param2:int) : void
+      public static function npcBuyItem(serverHandleID:uint, quantity:int) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_NPC_BUY_ITEM,{
-            "serverHandleID":param1,
-            "quantity":param2
+            "serverHandleID":serverHandleID,
+            "quantity":quantity
          }));
       }
       
-      public static function campBuyItem(param1:uint, param2:int, param3:int) : void
+      public static function campBuyItem(serverHandleID:uint, count:int, price:int) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_CAMP_BUY_ITEM,{
-            "serverHandleID":param1,
-            "count":param2,
-            "price":param3
+            "serverHandleID":serverHandleID,
+            "count":count,
+            "price":price
          }));
       }
       
-      public static function toggleLockItem(param1:uint, param2:Boolean, param3:uint) : void
+      public static function toggleLockItem(serverHandleID:uint, fromContainer:Boolean, containerID:uint) : void
       {
          BSUIDataManager.dispatchEvent(new CustomEvent(EVENT_LOCK_ITEM,{
-            "serverHandleID":param1,
-            "fromContainer":param2,
-            "containerID":param3
+            "serverHandleID":serverHandleID,
+            "fromContainer":fromContainer,
+            "containerID":containerID
          }));
       }
       

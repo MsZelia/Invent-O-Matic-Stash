@@ -10,27 +10,26 @@ package extractors
       
       public static const MOD_NAME:String = "Invent-O-Matic-Vendor-Extractor";
       
-      public function VendorPriceCheckExtractor(param1:Object)
+      public function VendorPriceCheckExtractor(secureTrade:Object)
       {
-         super(param1,MOD_NAME,Version.VENDOR);
+         super(secureTrade,MOD_NAME,Version.VENDOR);
       }
       
       override public function buildOutputObject() : Object
       {
-         var _loc1_:Object = super.buildOutputObject();
-         _loc1_.characterInventories = {};
-         var _loc2_:Object = {};
-         _loc2_.stashInventory = this.stashInventory;
-         _loc2_.AccountInfoData = {"name":secureTrade.m_DefaultHeaderText};
-         _loc2_.CharacterInfoData = {};
-         _loc1_.characterInventories["priceCheck"] = _loc2_;
-         return _loc1_;
+         var outputObject:Object = super.buildOutputObject();
+         outputObject.characterInventories = {};
+         var charInventory:Object = {};
+         charInventory.stashInventory = this.stashInventory;
+         charInventory.AccountInfoData = {"name":secureTrade.m_DefaultHeaderText};
+         charInventory.CharacterInfoData = {};
+         outputObject.characterInventories["priceCheck"] = charInventory;
+         return outputObject;
       }
       
-      override public function setInventory(param1:MovieClip) : void
+      override public function setInventory(parent:MovieClip) : void
       {
          var delay:Number;
-         var parent:MovieClip = param1;
          if(!isSfeDefined())
          {
             ShowHUDMessage("SFE cannot be found. Items extraction cancelled.",true);
@@ -46,9 +45,9 @@ package extractors
          },delay);
       }
       
-      override public function isValidMode(param1:uint) : Boolean
+      override public function isValidMode(mode:uint) : Boolean
       {
-         return param1 === SecureTradeShared.MODE_PLAYERVENDING || param1 === SecureTradeShared.MODE_NPCVENDING || param1 === SecureTradeShared.MODE_VENDING_MACHINE;
+         return mode === SecureTradeShared.MODE_PLAYERVENDING || mode === SecureTradeShared.MODE_NPCVENDING || mode === SecureTradeShared.MODE_VENDING_MACHINE;
       }
       
       override public function getInvalidModeMessage() : String
