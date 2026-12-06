@@ -83,6 +83,8 @@ package
       
       private var hasAutoExecuted:Boolean = false;
       
+      private var _isSFEDefined:Boolean = false;
+      
       public function InventOmaticStash()
       {
          this.modHeaders = {};
@@ -222,7 +224,12 @@ package
       
       private function isSFEDefined() : Boolean
       {
-         return this._parent.__SFCodeObj != null && this._parent.__SFCodeObj.call != null;
+         if(this._isSFEDefined)
+         {
+            return _isSFEDefined;
+         }
+         this._isSFEDefined = this._parent.__SFCodeObj != null && this._parent.__SFCodeObj.call != null;
+         return this._isSFEDefined;
       }
       
       private function onCharacterInfoDataUpdate(event:Event) : void
@@ -494,7 +501,7 @@ package
             t1 = Number(getTimer());
             if(this.extractButton)
             {
-               this.extractButton.ButtonVisible = Parser.parseBoolean(config.extractConfig.showButton,DEFAULT_SHOW_BUTTON_STATE);
+               this.extractButton.ButtonVisible = Parser.parseBoolean(config.extractConfig.showButton,DEFAULT_SHOW_BUTTON_STATE) && this.isSFEDefined();
                end = true;
             }
             if(this.lootItemsButton)
@@ -796,7 +803,7 @@ package
             {
                Buttons.HideUnknownGamepadButtonIcons = true;
             }
-            if(config.extractConfig && config.extractConfig.enabled && this.isSFEDefined())
+            if(config.extractConfig && config.extractConfig.enabled)
             {
                this.extractButton = new BSButtonHintData(config.extractConfig.name,Buttons.getButtonKey(InventOmaticConfig.ExtractKeyCode),Buttons.getButtonGamepad(InventOmaticConfig.ExtractKeyCode),Buttons.getButtonGamepad(InventOmaticConfig.ExtractKeyCode),1,this.extractDataCallback);
                this.extractButton.ButtonVisible = Parser.parseBoolean(config.extractConfig.showButton,DEFAULT_SHOW_BUTTON_STATE);
