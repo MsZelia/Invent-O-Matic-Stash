@@ -172,7 +172,7 @@ package extractors
             this.ShowHUDMessage("Starting item extraction!",true);
             Logger.get().info("Starting item extraction!");
             itemsModIni = this.buildOutputObject();
-            this.writeData(itemsModIni is String ? itemsModIni : toString(itemsModIni));
+            this.writeData(itemsModIni);
          }
          catch(e:Error)
          {
@@ -209,12 +209,15 @@ package extractors
          return this.secureTrade.__SFCodeObj != null && this.secureTrade.__SFCodeObj.call != null;
       }
       
-      protected function writeData(data:String) : void
+      protected function writeData(data:Object) : void
       {
          var fileName:String;
          var result:*;
-         var characterInfoData:Object;
-         var accountInfoData:Object;
+         var characterName:String;
+         var accountName:String;
+         var concatResults:String;
+         var sectionFile:String;
+         var sectionData:Object;
          try
          {
             if(this.isSfeDefined())
@@ -223,18 +226,41 @@ package extractors
                {
                   if(this.secureTrade.__SFCodeObj.modStorage != null)
                   {
-                     characterInfoData = GameApiDataExtractor.getCharacterInfoData();
-                     accountInfoData = GameApiDataExtractor.getAccountInfoData();
-                     fileName = this._extractConfig.customFileNameFormat.replace("{accountName}",accountInfoData.name).replace("{charName}",characterInfoData.name).replace("{storageType}",this.storageType).toLowerCase();
-                     if(!fileName)
+                     characterName = GameApiDataExtractor.getCharacterInfoData().name;
+                     accountName = GameApiDataExtractor.getAccountInfoData().name;
+                     fileName = this._extractConfig.customFileNameFormat.replace("{accountName}",accountName).replace("{charName}",characterName).toLowerCase();
+                     if(fileName.indexOf("{storageType}") != -1)
                      {
-                        fileName = "itemsmod";
+                        sectionFile = fileName.replace("{storageType}","playerinv").toLowerCase().substr(0,64);
+                        sectionData = GlobalFunc.CloneObject(data);
+                        delete sectionData.characterInventories[characterName].stashInventory;
+                        delete sectionData.characterInventories[characterName].fullGameData;
+                        result = this.secureTrade.__SFCodeObj.modStorage.save(sectionFile,toString(sectionData));
+                        Logger.get().info("Saving items to " + sectionFile + "! result: " + result);
+                        concatResults = result;
+                        sectionFile = fileName.replace("{storageType}",this.storageType).toLowerCase().substr(0,64);
+                        sectionData = GlobalFunc.CloneObject(data);
+                        delete sectionData.characterInventories[characterName].playerInventory;
+                        delete sectionData.characterInventories[characterName].fullGameData;
+                        result = this.secureTrade.__SFCodeObj.modStorage.save(sectionFile,toString(sectionData));
+                        Logger.get().info("Saving items to " + sectionFile + "! result: " + result);
+                        concatResults += ", " + result;
+                        fileNames.push(fileName.replace("{storageType}",this.storageType).toLowerCase());
+                        if(this._extractConfig.verboseOutput)
+                        {
+                           sectionFile = fileName.replace("{storageType}","fullgamedata").toLowerCase().substr(0,64);
+                           sectionData = GlobalFunc.CloneObject(data);
+                           delete sectionData.characterInventories[characterName].playerInventory;
+                           delete sectionData.characterInventories[characterName].stashInventory;
+                           result = this.secureTrade.__SFCodeObj.modStorage.save(sectionFile,toString(sectionData));
+                           Logger.get().info("Saving data to " + sectionFile + "! result: " + result);
+                           concatResults += ", " + result;
+                        }
+                        this.ShowHUDMessage("Saving items to " + (this._extractConfig.verboseOutput ? 3 : 2) + "files! results: " + concatResults,true);
+                        return;
                      }
-                     if(fileName.length > 64)
-                     {
-                        fileName = fileName.substr(0,64);
-                     }
-                     result = this.secureTrade.__SFCodeObj.modStorage.save(fileName,data);
+                     fileName = fileName.toLowerCase().substr(0,64);
+                     result = this.secureTrade.__SFCodeObj.modStorage.save(fileName,data is String ? data : toString(data));
                      this.ShowHUDMessage("Saving items to " + fileName + "! result: " + result,true);
                      Logger.get().info("Saving items to " + fileName + "! result: " + result);
                      return;
@@ -242,7 +268,7 @@ package extractors
                   this.ShowHUDMessage("Error: modStorage not available, useCustomFileName is disabled!",true);
                   Logger.get().error("modStorage not available, useCustomFileName is disabled!");
                }
-               result = this.secureTrade.__SFCodeObj.call("writeItemsModFile",data);
+               result = this.secureTrade.__SFCodeObj.call("writeItemsModFile",data is String ? data : toString(data));
                this.ShowHUDMessage("Saving items to itemsmod.ini! result: " + result,true);
                Logger.get().info("Saving items to itemsmod.ini! result: " + result);
             }
