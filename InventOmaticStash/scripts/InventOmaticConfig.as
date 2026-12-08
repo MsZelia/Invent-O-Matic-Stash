@@ -640,7 +640,14 @@ package
          {
             config.configs = [];
          }
-         config.itemNames = expandItemGroups(itemGroups,config.itemNames || []);
+         if(config.matchMode == MatchMode.ALL)
+         {
+            config.itemNames = [[MatchMode.ALL]];
+         }
+         else
+         {
+            config.itemNames = expandItemGroups(itemGroups,config.itemNames || []);
+         }
          config.ignoreItemNames = filterIgnoreItemNames(expandItemGroups(itemGroups,config.ignoreItemNames || []));
          config.transferLegendaries = prepTransferLegendaries(config);
          for each(var c in config.configs)
