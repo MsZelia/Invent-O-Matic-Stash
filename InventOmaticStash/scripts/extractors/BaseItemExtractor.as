@@ -228,7 +228,7 @@ package extractors
                   {
                      characterName = GameApiDataExtractor.getCharacterInfoData().name;
                      accountName = GameApiDataExtractor.getAccountInfoData().name;
-                     fileName = this._extractConfig.customFileNameFormat.replace("{accountName}",accountName).replace("{charName}",characterName).toLowerCase();
+                     fileName = this._extractConfig.customFileNameFormat.replace("{accountName}",accountName).replace("{charName}",characterName);
                      if(fileName.indexOf("{storageType}") != -1)
                      {
                         sectionFile = fileName.replace("{storageType}","playerinv").toLowerCase().substr(0,64);
@@ -245,7 +245,6 @@ package extractors
                         result = this.secureTrade.__SFCodeObj.modStorage.save(sectionFile,toString(sectionData));
                         Logger.get().info("Saving items to " + sectionFile + "! result: " + result);
                         concatResults += ", " + result;
-                        fileNames.push(fileName.replace("{storageType}",this.storageType).toLowerCase());
                         if(this._extractConfig.verboseOutput)
                         {
                            sectionFile = fileName.replace("{storageType}","fullgamedata").toLowerCase().substr(0,64);
