@@ -801,6 +801,8 @@
 		"types": [],
 		"additionalItemDataForAll": false,
 		"itemCardEntryDelayStep": 100,
+		"useCustomFileName": false,
+		"customFileNameFormat": "items-{storageType}-{charName}-{accountName}",
 		"useCustomFormat": false,
 		"customFormat":
 		{

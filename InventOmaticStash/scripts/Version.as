@@ -3,7 +3,7 @@ package
    public class Version
    {
       
-      public static const VERSION:Number = 3.03;
+      public static const VERSION:Number = 3.1;
       
       public static const LOADER:Number = VERSION;
       
