@@ -34,6 +34,8 @@ package utils
       
       private static var _legendaryModNamesByDesc:* = null;
       
+      private static var _legendaryModsByDescNoStars:* = null;
+      
       private static var _shouldIndicateLearnableLegendaryMods:Boolean = false;
       
       private static var _hasInitializedLearnableLegendaryMods:* = false;
@@ -46,25 +48,13 @@ package utils
       
       private static const LEGENDARY_MOD_CURRENTLY_REGEX:* = /(Currently|Aktuell|Actualmente|Valeur actuelle|Attuale|現在|현재|Obecnie|Atualmente|Сейчас|当前|目前)[^¬]+/;
       
-      private static const LEGENDARY_MOD_CAVALIER_LOCALIZED:* = /(Cavalier|Caballero|Cavalier|Des Kavalleristen|Cavaliere|Rycerski|Cavaleiro|Кавалерская|騎士の|기병대의|骑兵的|騎兵)/i;
-      
-      private static const LEGENDARY_MOD_DEFENDER_LOCALIZED:* = /(Defender|Defensor|Défenseur|Des Verteidigers|Difensore|Obronny|Защитная|ディフェンダーの|방어자의|防御者的|護衛)/i;
-      
-      private static const MODBOX_PREFIX_REGEX:* = /^\[(WEAPONS|ARMOR|POWER ARMOR)\]\s*/i;
-      
-      private static var _legendaryModsByDescNoStars:* = null;
+      private static const MODBOX_PREFIX_REGEX:* = /^\[.+\]\s*/;
       
       private static var keepLearnablePrefix:* = "[Keep+Learnable]";
       
       private static var keepPrefix:* = "[Keep]";
       
       private static var learnablePrefix:* = "[Learnable]";
-      
-      private static var learnableArmorPrefix:* = "[Learnable from Armor]";
-      
-      private static var learnablePowerArmorPrefix:* = "[Learnable from Power Armor]";
-      
-      private static var learnableWeaponPrefix:* = "[Learnable from Weapon]";
       
       private static var stats:* = [[0,0],[0,0],[0,0],[0,0],[0,0]];
       
@@ -223,13 +213,7 @@ package utils
                   keepLearnablePrefix = !config.legendaryModsConfig.keepLearnableText ? keepLearnablePrefix : config.legendaryModsConfig.keepLearnableText;
                   keepPrefix = !config.legendaryModsConfig.keepText ? keepPrefix : config.legendaryModsConfig.keepText;
                   learnablePrefix = !config.legendaryModsConfig.learnableText ? learnablePrefix : config.legendaryModsConfig.learnableText;
-                  learnableArmorPrefix = !config.legendaryModsConfig.learnableFromArmorText ? learnableArmorPrefix : config.legendaryModsConfig.learnableFromArmorText;
-                  learnablePowerArmorPrefix = !config.legendaryModsConfig.learnableFromPowerArmorText ? learnablePowerArmorPrefix : config.legendaryModsConfig.learnableFromPowerArmorText;
-                  learnableWeaponPrefix = !config.legendaryModsConfig.learnableFromWeaponText ? learnableWeaponPrefix : config.legendaryModsConfig.learnableFromWeaponText;
                   var activePrefix:* = currentMod.isKept ? (currentMod.isLearned ? keepPrefix : keepLearnablePrefix) : learnablePrefix;
-                  var activeArmorPrefix:* = currentMod.isKept ? (currentMod.isLearned ? keepPrefix : keepLearnablePrefix) : learnableArmorPrefix;
-                  var activePowerArmorPrefix:* = currentMod.isKept ? (currentMod.isLearned ? keepPrefix : keepLearnablePrefix) : learnablePowerArmorPrefix;
-                  var activeWeaponPrefix:* = currentMod.isKept ? (currentMod.isLearned ? keepPrefix : keepLearnablePrefix) : learnableWeaponPrefix;
                   var descObj:* = currentMod.description;
                   var descBase:* = "";
                   if(descObj.all)
@@ -237,52 +221,6 @@ package utils
                      descBase = descObj.all + " " + starsText;
                      legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
                      legendaryModsByDescNoStars[descObj.all] = activePrefix + " " + descObj.all;
-                  }
-                  else if(currentMod.name.search(LEGENDARY_MOD_CAVALIER_LOCALIZED) != -1)
-                  {
-                     descBase = descObj.armor + " " + starsText;
-                     legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
-                     descBase = descObj.weapons + " " + starsText;
-                     if(!legendaryModsByDesc[descBase])
-                     {
-                        legendaryModsByDesc[descBase] = activeWeaponPrefix + " " + descBase;
-                     }
-                     else
-                     {
-                        legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
-                     }
-                     legendaryModsByDescNoStars[descObj.armor] = activePrefix + " " + descObj.armor;
-                     if(!legendaryModsByDescNoStars[descObj.weapons])
-                     {
-                        legendaryModsByDescNoStars[descObj.weapons] = activeWeaponPrefix + " " + descObj.weapons;
-                     }
-                     else
-                     {
-                        legendaryModsByDescNoStars[descObj.weapons] = activePrefix + " " + descObj.weapons;
-                     }
-                  }
-                  else if(currentMod.name.search(LEGENDARY_MOD_DEFENDER_LOCALIZED) != -1)
-                  {
-                     descBase = descObj.weapons + " " + starsText;
-                     legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
-                     descBase = descObj.armor + " " + starsText;
-                     if(!legendaryModsByDesc[descBase])
-                     {
-                        legendaryModsByDesc[descBase] = activeArmorPrefix + " " + descBase;
-                     }
-                     else
-                     {
-                        legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
-                     }
-                     legendaryModsByDescNoStars[descObj.weapons] = activePrefix + " " + descObj.weapons;
-                     if(!legendaryModsByDescNoStars[descObj.armor])
-                     {
-                        legendaryModsByDescNoStars[descObj.armor] = activeArmorPrefix + " " + descObj.armor;
-                     }
-                     else
-                     {
-                        legendaryModsByDescNoStars[descObj.armor] = activePrefix + " " + descObj.armor;
-                     }
                   }
                   else
                   {
@@ -315,6 +253,14 @@ package utils
                         descBase = descObj.powerArmor + " " + starsText;
                         legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
                         legendaryModsByDescNoStars[descObj.powerArmor] = activePrefix + " " + descObj.powerArmor;
+                     }
+                     var j:int = 0;
+                     while(descObj["unknown_" + j] != null)
+                     {
+                        descBase = descObj["unknown_" + j] + " " + starsText;
+                        legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
+                        legendaryModsByDescNoStars[descObj["unknown_" + j]] = activePrefix + " " + descObj["unknown_" + j];
+                        j++;
                      }
                   }
                }
@@ -385,6 +331,13 @@ package utils
                {
                   descBase = descObj.powerArmor + " " + starsText;
                   legendaryModsByDesc[descBase] = legendaryModsByDesc[descBase] != null && legendaryModsByDesc[descBase] != currentMod.name ? legendaryModsByDesc[descBase] + "|" + currentMod.name : currentMod.name;
+               }
+               var j:int = 0;
+               while(descObj["unknown_" + j] != null)
+               {
+                  descBase = descObj["unknown_" + j] + " " + starsText;
+                  legendaryModsByDesc[descBase] = legendaryModsByDesc[descBase] != null && legendaryModsByDesc[descBase] != currentMod.name ? legendaryModsByDesc[descBase] + "|" + currentMod.name : currentMod.name;
+                  j++;
                }
             }
             i++;
@@ -500,7 +453,6 @@ package utils
       public static function formatLegendaryItemDescription(description_tf:TextField) : void
       {
          var format:*;
-         var prefixes:Array;
          var i:int;
          var index:int;
          var endIndex:int;
@@ -574,29 +526,23 @@ package utils
             {
                format = new TextFormat();
                format.color = Parser.parseNumber(config.legendaryModsConfig.learnableTextColor,RED);
-               prefixes = [learnablePrefix,learnableArmorPrefix,learnablePowerArmorPrefix,learnableWeaponPrefix];
-               i = 0;
-               while(i < prefixes.length)
+               index = int(description_tf.text.indexOf(learnablePrefix));
+               while(index != -1)
                {
-                  index = int(description_tf.text.indexOf(prefixes[i]));
-                  while(index != -1)
+                  if(colorStyle == "PREFIX")
                   {
-                     if(colorStyle == "PREFIX")
-                     {
-                        endIndex = index + prefixes[i].length;
-                     }
-                     else if(colorStyle == "LINE")
-                     {
-                        endIndex = int(description_tf.text.indexOf("\r",index));
-                        if(endIndex == -1)
-                        {
-                           endIndex = description_tf.text.length - 1;
-                        }
-                     }
-                     description_tf.setTextFormat(format,index,endIndex + 1);
-                     index = int(description_tf.text.indexOf(prefixes[i],endIndex));
+                     endIndex = index + learnablePrefix.length;
                   }
-                  i++;
+                  else if(colorStyle == "LINE")
+                  {
+                     endIndex = int(description_tf.text.indexOf("\r",index));
+                     if(endIndex == -1)
+                     {
+                        endIndex = description_tf.text.length - 1;
+                     }
+                  }
+                  description_tf.setTextFormat(format,index,endIndex + 1);
+                  index = int(description_tf.text.indexOf(learnablePrefix,endIndex));
                }
             }
          }
