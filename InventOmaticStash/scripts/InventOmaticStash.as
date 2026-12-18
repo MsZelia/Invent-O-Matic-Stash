@@ -85,6 +85,8 @@ package
       
       private var _isSFEDefined:Boolean = false;
       
+      private var _isCustomWorld:* = null;
+      
       public function InventOmaticStash()
       {
          this.modHeaders = {};
@@ -175,6 +177,16 @@ package
          return true;
       }
       
+      public function get IsCustomWorld() : Boolean
+      {
+         if(this._isCustomWorld == null)
+         {
+            var accountInfoData:* = BSUIDataManager.GetDataFromClient("AccountInfoData").data;
+            this._isCustomWorld = accountInfoData.worldType == 7 || accountInfoData.worldType == 6 || accountInfoData.worldType == 5 && accountInfoData.athenaName != null && accountInfoData.athenaName.length > 0;
+         }
+         return this._isCustomWorld;
+      }
+      
       public function log(data:String) : void
       {
          Logger.get().info(data);
@@ -234,70 +246,100 @@ package
       
       private function onCharacterInfoDataUpdate(event:Event) : void
       {
-         setTimeout(updateVendorCurrencyTextField,10);
-         CategoryWeight.updateWeightLabels();
+         try
+         {
+            setTimeout(updateVendorCurrencyTextField,10);
+            CategoryWeight.updateWeightLabels();
+         }
+         catch(e:*)
+         {
+            Logger.get().error("Error onCharacterInfoDataUpdate: " + e);
+         }
       }
       
       private function onOtherInvDataUpdate(event:Event) : void
       {
-         if(Boolean(event.data.CorpseInventories) && event.data.CorpseInventories.length > 0)
+         try
          {
-            this.isCorpseLootMode = true;
-            this.checkAutoExecute();
+            if(Boolean(event.data.CorpseInventories) && event.data.CorpseInventories.length > 0)
+            {
+               this.isCorpseLootMode = true;
+               this.checkAutoExecute();
+            }
+            CategoryWeight.updateWeightLabels();
          }
-         CategoryWeight.updateWeightLabels();
+         catch(e:*)
+         {
+            Logger.get().error("Error onOtherInvDataUpdate: " + e);
+         }
       }
       
       private function onHUDMessageProviderUpdate(event:Event) : void
       {
-         var i:int = 0;
-         while(i < event.data.messages.length)
+         var i:int;
+         var legendaryModName:String;
+         var charName:String;
+         var legendaryMods:Array;
+         var j:int;
+         try
          {
-            if(event.data.messages[i].messageText.indexOf("¬") != -1 && CRAFTING_ITEM_UNLOCKED_REGEX.test(event.data.messages[i].messageText))
+            if(this.IsCustomWorld)
             {
-               var legendaryModName:String = event.data.messages[i].messageText.replace(CRAFTING_ITEM_UNLOCKED_REGEX,"");
-               if(legendaryModName.charAt(legendaryModName.length - 1) == ".")
+               return;
+            }
+            i = 0;
+            while(i < event.data.messages.length)
+            {
+               if(event.data.messages[i].messageText.indexOf("¬") != -1 && CRAFTING_ITEM_UNLOCKED_REGEX.test(event.data.messages[i].messageText))
                {
-                  legendaryModName = legendaryModName.substr(0,legendaryModName.length - 1);
-               }
-               if(config != null && Boolean(config.notifyLegendaryModLearnedOnScrap))
-               {
-                  Logger.get().debugMode = true;
-                  Logger.get().info(event.data.messages[i].messageText);
-               }
-               if(LegendaryMods.allCharsLegendaryMods)
-               {
-                  var charName:String = BSUIDataManager.GetDataFromClient("CharacterNameData").data.characterName;
-                  if(LegendaryMods.allCharsLegendaryMods.characterInventories && LegendaryMods.allCharsLegendaryMods.characterInventories[charName] && LegendaryMods.allCharsLegendaryMods.characterInventories[charName].legendaryMods)
+                  legendaryModName = event.data.messages[i].messageText.replace(CRAFTING_ITEM_UNLOCKED_REGEX,"");
+                  if(legendaryModName.charAt(legendaryModName.length - 1) == ".")
                   {
-                     var legendaryMods:Array = LegendaryMods.allCharsLegendaryMods.characterInventories[charName].legendaryMods;
-                     var j:int = 0;
-                     while(j < legendaryMods.length)
+                     legendaryModName = legendaryModName.substr(0,legendaryModName.length - 1);
+                  }
+                  if(config != null && Boolean(config.notifyLegendaryModLearnedOnScrap))
+                  {
+                     Logger.get().debugMode = true;
+                     Logger.get().info(event.data.messages[i].messageText);
+                  }
+                  if(LegendaryMods.allCharsLegendaryMods)
+                  {
+                     charName = BSUIDataManager.GetDataFromClient("CharacterNameData").data.characterName;
+                     if(LegendaryMods.allCharsLegendaryMods.characterInventories && LegendaryMods.allCharsLegendaryMods.characterInventories[charName] && LegendaryMods.allCharsLegendaryMods.characterInventories[charName].legendaryMods)
                      {
-                        if(!legendaryMods[j].isLearned && legendaryMods[j].fullName == legendaryModName)
+                        legendaryMods = LegendaryMods.allCharsLegendaryMods.characterInventories[charName].legendaryMods;
+                        j = 0;
+                        while(j < legendaryMods.length)
                         {
-                           Logger.get().info("Updating isLearned in file for: " + legendaryModName);
-                           legendaryMods[j].isLearned = true;
-                           if(this.isSFEDefined())
+                           if(!legendaryMods[j].isLearned && legendaryMods[j].fullName == legendaryModName)
                            {
-                              this._parent.__SFCodeObj.call("writeLegendaryModsFile",toString(LegendaryMods.allCharsLegendaryMods));
+                              Logger.get().info("Updating isLearned in file for: " + legendaryModName);
+                              legendaryMods[j].isLearned = true;
+                              if(this.isSFEDefined())
+                              {
+                                 this._parent.__SFCodeObj.call("writeLegendaryModsFile",toString(LegendaryMods.allCharsLegendaryMods));
+                              }
+                              else
+                              {
+                                 Logger.get().error("Error updating isLearned in file, SFE not found!");
+                              }
+                              break;
                            }
-                           else
-                           {
-                              Logger.get().error("Error updating isLearned in file, SFE not found!");
-                           }
-                           break;
+                           j++;
                         }
-                        j++;
-                     }
-                     if(j == legendaryMods.length)
-                     {
-                        Logger.get().error("Error updating isLearned in file, " + legendaryModName + " not found!");
+                        if(j == legendaryMods.length)
+                        {
+                           Logger.get().error("Error updating isLearned in file, " + legendaryModName + " not found!");
+                        }
                      }
                   }
                }
+               i++;
             }
-            i++;
+         }
+         catch(e:*)
+         {
+            Logger.get().error("Error onHUDMessageProviderUpdate: " + e);
          }
       }
       
