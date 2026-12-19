@@ -255,11 +255,14 @@ package utils
                         legendaryModsByDescNoStars[descObj.powerArmor] = activePrefix + " " + descObj.powerArmor;
                      }
                      var j:int = 0;
-                     while(descObj["unknown_" + j] != null)
+                     while(j < 3)
                      {
-                        descBase = descObj["unknown_" + j] + " " + starsText;
-                        legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
-                        legendaryModsByDescNoStars[descObj["unknown_" + j]] = activePrefix + " " + descObj["unknown_" + j];
+                        if(descObj["unknown_" + j] != null)
+                        {
+                           descBase = descObj["unknown_" + j] + " " + starsText;
+                           legendaryModsByDesc[descBase] = activePrefix + " " + descBase;
+                           legendaryModsByDescNoStars[descObj["unknown_" + j]] = activePrefix + " " + descObj["unknown_" + j];
+                        }
                         j++;
                      }
                   }
@@ -333,10 +336,13 @@ package utils
                   legendaryModsByDesc[descBase] = legendaryModsByDesc[descBase] != null && legendaryModsByDesc[descBase] != currentMod.name ? legendaryModsByDesc[descBase] + "|" + currentMod.name : currentMod.name;
                }
                var j:int = 0;
-               while(descObj["unknown_" + j] != null)
+               while(j < 3)
                {
-                  descBase = descObj["unknown_" + j] + " " + starsText;
-                  legendaryModsByDesc[descBase] = legendaryModsByDesc[descBase] != null && legendaryModsByDesc[descBase] != currentMod.name ? legendaryModsByDesc[descBase] + "|" + currentMod.name : currentMod.name;
+                  if(descObj["unknown_" + j] != null)
+                  {
+                     descBase = descObj["unknown_" + j] + " " + starsText;
+                     legendaryModsByDesc[descBase] = legendaryModsByDesc[descBase] != null && legendaryModsByDesc[descBase] != currentMod.name ? legendaryModsByDesc[descBase] + "|" + currentMod.name : currentMod.name;
+                  }
                   j++;
                }
             }
